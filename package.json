@@ -1,0 +1,38 @@
+{
+  "name": "@goboldlyforward/croppy",
+  "version": "0.2.0",
+  "description": "Drop-in image cropper for <input type=\"file\">. Fill / fit / resize, interactive cropping, JPEG/WebP compression. Replaces the input's files list with the processed image so the form submits the cropped result.",
+  "main": "croppy.js",
+  "style": "croppy.css",
+  "files": [
+    "croppy.js",
+    "croppy.css",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GoBoldlyForward/croppy.git"
+  },
+  "keywords": [
+    "image",
+    "cropper",
+    "upload",
+    "file-input",
+    "form",
+    "resize",
+    "compress",
+    "exif",
+    "vanilla-js"
+  ],
+  "author": "Go Boldly Forward",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "bugs": {
+    "url": "https://github.com/GoBoldlyForward/croppy/issues"
+  },
+  "homepage": "https://goboldlyforward.github.io/croppy/"
+}

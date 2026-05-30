@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self';">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>croppy.js — drop-in image cropper for HTML file inputs</title>
+  <meta name="description" content="Vanilla-JS image cropper for HTML file inputs. Fill/fit/resize modes, square/portrait/landscape, drag-to-crop, JPEG/WebP compression. Forms post the processed image.">
+  <meta name="keywords" content="javascript image cropper, file input crop, client-side image crop, image upload cropper, drop-in crop plugin, browser image resize, jpeg webp compression, html file input upload, vanilla js cropper, form image cropper">
+  <meta name="author" content="Go Boldly Forward">
+
+  <link rel="canonical" href="https://goboldlyforward.github.io/croppy/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="croppy.js — drop-in image cropper for HTML file inputs">
+  <meta property="og:description" content="Vanilla-JS image cropper for HTML file inputs. Fill/fit/resize modes, square/portrait/landscape, drag-to-crop, JPEG/WebP compression. Forms post the processed image.">
+  <meta property="og:url" content="https://goboldlyforward.github.io/croppy/">
+  <meta property="og:site_name" content="Go Boldly Forward Plugins">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="croppy.js — drop-in image cropper for HTML file inputs">
+  <meta name="twitter:description" content="Vanilla-JS image cropper for HTML file inputs. Fill/fit/resize modes, square/portrait/landscape, drag-to-crop, JPEG/WebP compression. Forms post the processed image.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "croppy.js",
+    "description": "Vanilla-JS image cropper for HTML file inputs. Fill/fit/resize modes, square/portrait/landscape, drag-to-crop, JPEG/WebP compression. Forms post the processed image.",
+    "url": "https://goboldlyforward.github.io/croppy/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "Go Boldly Forward",
+      "url": "https://goboldlyforward.com"
+    },
+    "keywords": "javascript image cropper, file input crop, client-side image crop, image upload cropper, drop-in crop plugin, browser image resize, jpeg webp compression, html file input upload, vanilla js cropper, form image cropper"
+  }
+  </script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+
+  <link rel="stylesheet" href="croppy.css">
+  <link rel="stylesheet" href="demo.css">
+
+  <style>
+    :root {
+      --gbf-accent:      #0284c7;
+      --gbf-accent-soft: rgba(2, 132, 199, 0.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        --gbf-accent:      #38bdf8;
+        --gbf-accent-soft: rgba(56, 189, 248, 0.16);
+      }
+    }
+    :root[data-theme="dark"] {
+      --gbf-accent:      #38bdf8;
+      --gbf-accent-soft: rgba(56, 189, 248, 0.16);
+    }
+    .cy-root {
+      --croppy-accent:      var(--gbf-accent);
+      --croppy-accent-soft: var(--gbf-accent-soft);
+    }
+    .gbf-section h3 {
+      font-family: var(--gbf-font-sans);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 2.5rem 0 0.75rem;
+    }
+    .gbf-section :not(pre) > code {
+      background: var(--gbf-bg-code);
+      border: 1px solid var(--gbf-border);
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+      font: 0.875em var(--gbf-font-mono);
+    }
+
+    .croppy-demo__form { display: flex; flex-direction: column; gap: 1rem; }
+    .croppy-demo__submit {
+      align-self: flex-end;
+      appearance: none; border: 0;
+      background: var(--gbf-accent); color: var(--gbf-accent-fg);
+      font: 600 0.9375rem var(--gbf-font-sans);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--gbf-radius);
+      cursor: pointer;
+    }
+    .croppy-demo__submit:hover { filter: brightness(0.95); }
+    .croppy-demo__log {
+      margin: 0;
+      background: var(--gbf-bg-code);
+      border: 1px solid var(--gbf-border);
+      border-radius: var(--gbf-radius);
+      padding: 1rem 1.125rem;
+      font: 0.8125rem var(--gbf-font-mono);
+      line-height: 1.6;
+      color: var(--gbf-fg);
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .croppy-demo__log:empty::before {
+      content: "Pick an image and submit — the form payload will appear here.";
+      color: var(--gbf-fg-faint);
+      font-style: italic;
+    }
+
+    .croppy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+    .croppy-grid__cell {
+      background: var(--gbf-bg-elevated);
+      border: 1px solid var(--gbf-border);
+      border-radius: var(--gbf-radius);
+      padding: 1rem;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0.75rem;
+    }
+    .croppy-grid__cell h4 { margin: 0; font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; }
+    .croppy-grid__cell p  { margin: 0; font-size: 0.8125rem; color: var(--gbf-fg-muted); text-align: center; }
+    .croppy-grid__sample {
+      width: 100%; max-width: 200px;
+      border-radius: var(--gbf-radius-sm, 8px);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .croppy-grid__sample--square    { aspect-ratio: 1 / 1; }
+    .croppy-grid__sample--fill img    { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .croppy-grid__sample--fit         { background: var(--gbf-accent); }
+    .croppy-grid__sample--fit img     { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .croppy-grid__sample--resize img  { display: block; max-width: 100%; max-height: 100%; }
+  </style>
+</head>
+<body>
+  <button class="gbf-theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+    <span class="gbf-theme-toggle__icon" aria-hidden="true">☾</span>
+  </button>
+
+  <header class="gbf-header">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow">Plugin</p>
+      <h1 class="gbf-title">croppy<span class="gbf-title__accent">.js</span></h1>
+      <p class="gbf-tagline">Drop-in image cropper for <code>&lt;input type="file"&gt;</code>. Pick a mode (fill / fit / resize), a shape, or drag a crop frame; the form submits the <em>processed</em> image — compressed to JPEG / WebP if you ask for it.</p>
+      <code class="gbf-install">npm install @goboldlyforward/croppy</code>
+      <nav class="gbf-nav">
+        <a href="#demo">Demo</a>
+        <a href="#interactive">Interactive</a>
+        <a href="#button">Button UI</a>
+        <a href="#install">Install</a>
+        <a href="#modes">Modes</a>
+        <a href="#api">API</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+  <section class="gbf-section" id="demo">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow gbf-eyebrow--accent">Try it</p>
+      <h2 class="gbf-section__title">A real form, a real upload</h2>
+      <p class="gbf-section__lede">Drop or pick an image, or click one of the samples. Toggle mode, shape, output format and quality — the Submit button below reports what the server would actually receive.</p>
+
+      <form id="upload-form" class="croppy-demo__form" enctype="multipart/form-data">
+        <input
+          type="file"
+          name="avatar"
+          accept="image/*"
+          data-croppy
+          data-mode="fill"
+          data-shape="square"
+          data-format="image/jpeg"
+          data-quality="0.85"
+          data-samples='[
+            {"name":"Sunset",  "src":"samples/sunset.svg"},
+            {"name":"Portrait","src":"samples/portrait.svg"},
+            {"name":"Pano",    "src":"samples/pano.svg"},
+            {"name":"Square",  "src":"samples/square.svg"}
+          ]'>
+        <button type="submit" class="croppy-demo__submit">Submit</button>
+      </form>
+
+      <h3>Form payload</h3>
+      <pre id="upload-log" class="croppy-demo__log"></pre>
+    </div>
+  </section>
+
+  <section class="gbf-section" id="interactive">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow gbf-eyebrow--accent">Interactive crop</p>
+      <h2 class="gbf-section__title">Drag the frame, type the coords</h2>
+      <p class="gbf-section__lede">Opt in with <code>data-crop="interactive"</code> (fill mode only). The source image shows in the stage with a draggable crop frame — pan with the body, resize from the corners (aspect locked to target), or type exact pixel coordinates in the toolbar.</p>
+
+      <form class="croppy-demo__form">
+        <input
+          type="file"
+          name="hero"
+          accept="image/*"
+          data-croppy
+          data-mode="fill"
+          data-shape="landscape"
+          data-crop="interactive"
+          data-format="image/webp"
+          data-quality="0.8"
+          data-samples='[
+            {"name":"Sunset",  "src":"samples/sunset.svg"},
+            {"name":"Portrait","src":"samples/portrait.svg"},
+            {"name":"Pano",    "src":"samples/pano.svg"}
+          ]'>
+      </form>
+    </div>
+  </section>
+
+  <section class="gbf-section" id="button">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow gbf-eyebrow--accent">Button UI</p>
+      <h2 class="gbf-section__title">When a drop zone is overkill</h2>
+      <p class="gbf-section__lede">Set <code>data-ui="button"</code> for a compact, accented button instead of the full-width drop zone. Same pipeline, same toolbar after a file is picked.</p>
+
+      <form class="croppy-demo__form">
+        <input
+          type="file"
+          name="avatar2"
+          accept="image/*"
+          data-croppy
+          data-ui="button"
+          data-mode="fill"
+          data-shape="square"
+          data-samples='[
+            {"name":"Sunset",  "src":"samples/sunset.svg"},
+            {"name":"Square",  "src":"samples/square.svg"}
+          ]'>
+      </form>
+    </div>
+  </section>
+
+  <section class="gbf-section" id="install">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow gbf-eyebrow--accent">Install &amp; usage</p>
+      <h2 class="gbf-section__title">Drop it in</h2>
+      <p class="gbf-section__lede">One stylesheet, one script, one attribute. Auto-mounts on <code>DOMContentLoaded</code>.</p>
+      <pre class="gbf-code"><code>&lt;link rel="stylesheet" href="path/to/croppy.css"&gt;
+&lt;script src="path/to/croppy.js"&gt;&lt;/script&gt;
+
+&lt;form action="/upload" method="post" enctype="multipart/form-data"&gt;
+  &lt;input type="file" name="avatar"
+         data-croppy
+         data-ui="dropzone"       &lt;!-- dropzone (default) | button --&gt;
+         data-mode="fill"         &lt;!-- fill | fit | resize          --&gt;
+         data-shape="square"      &lt;!-- square | portrait | landscape --&gt;
+         data-crop="interactive"  &lt;!-- center (default) | interactive (fill only) --&gt;
+         data-format="image/jpeg" &lt;!-- image/png | image/jpeg | image/webp --&gt;
+         data-quality="0.85"      &lt;!-- 0..1, lossy formats only --&gt;
+         data-samples='[{"src":"/img/a.jpg","name":"A"}]'
+         accept="image/*"&gt;
+  &lt;button&gt;Save&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      <p>The original <code>&lt;input&gt;</code> stays in the DOM; its <code>files</code> list is replaced at pick time, so the form posts the processed image under the input's original <code>name</code>. No custom submit handler needed.</p>
+    </div>
+  </section>
+
+  <section class="gbf-section" id="modes">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow gbf-eyebrow--accent">Modes</p>
+      <h2 class="gbf-section__title">Fill, fit, resize</h2>
+      <p class="gbf-section__lede">Same source image, three different jobs.</p>
+
+      <div class="croppy-grid">
+        <div class="croppy-grid__cell">
+          <div class="croppy-grid__sample croppy-grid__sample--square croppy-grid__sample--fill">
+            <img src="samples/sunset.svg" alt="">
+          </div>
+          <h3>Fill</h3>
+          <p>Cover the box. Crops what doesn't fit. Result = exact target size.</p>
+        </div>
+        <div class="croppy-grid__cell">
+          <div class="croppy-grid__sample croppy-grid__sample--square croppy-grid__sample--fit">
+            <img src="samples/sunset.svg" alt="">
+          </div>
+          <h3>Fit</h3>
+          <p>Contain inside the box. Bars fill the rest in the plugin's accent color.</p>
+        </div>
+        <div class="croppy-grid__cell">
+          <div class="croppy-grid__sample croppy-grid__sample--square croppy-grid__sample--resize">
+            <img src="samples/sunset.svg" alt="">
+          </div>
+          <h3>Resize</h3>
+          <p>Scale to fit under the max. No bars, no crop — output size matches the image.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gbf-section" id="api">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow gbf-eyebrow--accent">JavaScript API</p>
+      <h2 class="gbf-section__title">For when auto-init isn't enough</h2>
+      <pre class="gbf-code"><code>// Manual init
+Croppy.initAll(scope);
+Croppy.init(inputElement);
+
+// Drive an instance
+const inst = Croppy.instances.get(inputElement);
+inst.setMode('fit');                  // 'fill' | 'fit' | 'resize'
+inst.setShape('landscape');           // 'square' | 'portrait' | 'landscape'
+inst.setFormat('image/webp');         // 'image/png' | 'image/jpeg' | 'image/webp'
+inst.quality = 0.7; inst.render();    // re-encode with new quality
+inst.loadSample({ src: '/img/x.jpg', name: 'X' });
+
+// Read the current crop rect (interactive fill only)
+inst.crop;  // { x, y, w, h } in source-pixel coords, or null</code></pre>
+      <p>On every render the input's <code>files</code> list is replaced with a single <code>File</code> holding the processed image, so any normal form submit (or <code>new FormData(form)</code>) carries the cropped + compressed result.</p>
+    </div>
+  </section>
+  </main>
+
+  <footer class="gbf-footer">
+    <div class="gbf-container gbf-footer__row">
+      <span>&copy; <span id="current-year"></span> by <a href="https://morganjlopes.com">Morgan Lopes</a>. <a href="https://www.goboldlyforward.com">Go Boldly Forward!</a></span>
+    </div>
+  </footer>
+
+  <script src="croppy.js"></script>
+  <script>
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+
+    (() => {
+      const root = document.documentElement;
+      const toggle = document.querySelector('.gbf-theme-toggle');
+      const icon = toggle.querySelector('.gbf-theme-toggle__icon');
+      const apply = (theme) => {
+        root.setAttribute('data-theme', theme);
+        const isDark = theme === 'dark';
+        icon.textContent = isDark ? '☀' : '☾';
+        toggle.setAttribute('aria-pressed', String(isDark));
+        toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      };
+      const stored = localStorage.getItem('gbf-theme');
+      const initial = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      apply(initial);
+      toggle.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        apply(next);
+        localStorage.setItem('gbf-theme', next);
+      });
+    })();
+
+    const form = document.getElementById('upload-form');
+    const log  = document.getElementById('upload-log');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const file = data.get('avatar');
+      if (!file || !(file instanceof File) || file.size === 0) {
+        log.textContent = 'No image picked yet.';
+        return;
+      }
+      const kb = (file.size / 1024).toFixed(1);
+      log.textContent =
+        `FormData entry "avatar":\n` +
+        `  name: ${file.name}\n` +
+        `  type: ${file.type}\n` +
+        `  size: ${kb} KB`;
+    });
+  </script>
+
+</body>
+</html>

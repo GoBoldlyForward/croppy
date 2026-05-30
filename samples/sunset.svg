@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0"   stop-color="#1e1b4b"/>
+      <stop offset="0.35" stop-color="#7c3aed"/>
+      <stop offset="0.7"  stop-color="#f43f5e"/>
+      <stop offset="1"    stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0"   stop-color="#7c2d12"/>
+      <stop offset="0.5" stop-color="#9a3412"/>
+      <stop offset="1"   stop-color="#1f2937"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"    stop-color="#fef9c3"/>
+      <stop offset="0.7"  stop-color="#fde047"/>
+      <stop offset="1"    stop-color="#fde047" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="520" fill="url(#sky)"/>
+  <circle cx="780" cy="380" r="110" fill="url(#sun)"/>
+  <circle cx="780" cy="380" r="60"  fill="#fef9c3"/>
+  <rect y="520" width="1200" height="280" fill="url(#water)"/>
+  <rect y="520" width="1200" height="6"   fill="#fde047" opacity="0.6"/>
+  <ellipse cx="780" cy="530" rx="70" ry="6" fill="#fde047" opacity="0.5"/>
+  <ellipse cx="780" cy="560" rx="50" ry="4" fill="#fde047" opacity="0.35"/>
+  <ellipse cx="780" cy="590" rx="34" ry="3" fill="#fde047" opacity="0.22"/>
+  <path d="M0,520 L120,500 L240,510 L380,495 L520,510 L640,505 L780,515 L920,500 L1080,512 L1200,505 L1200,520 Z" fill="#0f172a"/>
+</svg>
